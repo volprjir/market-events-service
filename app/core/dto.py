@@ -20,3 +20,16 @@ class EventDto(BaseModel):
     @classmethod
     def normalise_event_type(cls, v: str) -> str:
         return v.strip().lower()
+
+class SyncResultDto(BaseModel):
+    status: str
+    symbols_synced: list[str]
+    symbols_skipped: list[str]
+    events_created: int
+    events_updated: int
+    errors: list[str]
+
+class ProviderFetchResultsDto(BaseModel):
+    status: str
+    errors: list[str]
+    data: list[EventDto]

@@ -1,7 +1,7 @@
 import asyncio
 import logging
 
-from app.core.dto import EventDto
+from app.core.dto import EventDto, ProviderFetchResultsDto
 from app.services.interfaces import EventProviderProtocol
 
 
@@ -72,12 +72,13 @@ class SyncService:
 
         return list(seen.values())
 
-    async def fetch_data(self, symbols: list[str], days_ahead: int = 30) -> list[EventDto]:
-        """Concurrently fetch events from both providers and return a merged, deduplicated list.
+    async def fetch_data(self, symbols: list[str], days_ahead: int = 30) -> ProviderFetchResultsDto:
+        """Concurrently fetch events from both providers and return a merged, deduplicated result.
 
         Both providers are awaited in parallel.  Individual provider failures
-        are isolated — the healthy provider's data is still returned.  Only
-        when every provider fails is an error raised.
+        are isolated — the healthy provider's data is still returned and the
+        error is captured in the result envelope.  Only when *both* providers
+        fail is a :class:`RuntimeError` raised.
 
         Args:
             symbols: Ticker symbols to query (e.g. ``["AAPL", "MSFT"]``).
@@ -85,8 +86,16 @@ class SyncService:
                 Defaults to ``30``.
 
         Returns:
-            Merged and deduplicated list of :class:`~app.core.dto.EventDto`
-            instances from both providers.
+            A :class:`~app.core.dto.ProviderFetchResultsDto` containing:
+
+            * ``status`` — ``"ok"`` when both providers succeeded,
+              ``"partial"`` when one provider failed but data is still
+              available.
+            * ``errors`` — list of human-readable error strings, one per
+              failed provider.  Empty on full success.
+            * ``data`` — merged and deduplicated
+              :class:`~app.core.dto.EventDto` list from all providers that
+              responded successfully.
 
         Raises:
             RuntimeError: If *both* providers raise an exception, indicating
@@ -99,12 +108,23 @@ class SyncService:
         )
         provider_a_data = results[0] if not isinstance(results[0], BaseException) else []
         provider_b_data = results[1] if not isinstance(results[1], BaseException) else []
+        errors = []
 
         if isinstance(results[0], BaseException):
             self._logger.error("Provider A failed: %s", results[0], exc_info=results[0])
+            errors.append(
+                f"Provider A: {results[0]}"
+            )
         if isinstance(results[1], BaseException):
             self._logger.error("Provider B failed: %s", results[1], exc_info=results[1])
+            errors.append(
+                f"Provider B: {results[1]}"
+            )
         if not provider_a_data and not provider_b_data:
             raise RuntimeError("All providers failed.")
 
-        return self.deduplicate(provider_a_data, provider_b_data)
+        return ProviderFetchResultsDto(
+            status="partial" if errors else "ok",
+            errors=errors,
+            data=self.deduplicate(provider_a_data, provider_b_data),
+        )

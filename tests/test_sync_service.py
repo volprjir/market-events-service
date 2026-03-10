@@ -70,7 +70,7 @@ class TestDeduplicate:
 class TestFetchData:
     async def test_merges_both_providers(self, sync_service):
         result = await sync_service.fetch_data(["AAPL", "MSFT"])
-        assert len(result) == 2
+        assert len(result.data) == 2
 
     async def test_passes_symbols_and_days_ahead_to_both_providers(
         self, sync_service, provider_a_mock, provider_b_mock
@@ -96,8 +96,8 @@ class TestFetchData:
             pa.fetch_events = AsyncMock(return_value=[a_event])
             pb.fetch_events = AsyncMock(side_effect=RuntimeError("down"))
         result = await SyncService(pa, pb).fetch_data(["AAPL", "MSFT"])
-        assert len(result) == 1
-        assert result[0].symbol == expected_symbol
+        assert len(result.data) == 1
+        assert result.data[0].symbol == expected_symbol
 
     async def test_both_providers_always_called(
         self, sync_service, provider_a_mock, provider_b_mock
@@ -119,6 +119,6 @@ class TestFetchData:
         pa.fetch_events = AsyncMock(return_value=[shared])
         pb = AsyncMock()
         pb.fetch_events = AsyncMock(return_value=[b_extra])
-        (result,) = await SyncService(pa, pb).fetch_data(["AAPL"])
-        assert result.details["eps"] == 2.0
-        assert result.details["extra"] == "from_b"
+        result = await SyncService(pa, pb).fetch_data(["AAPL"])
+        assert result.data[0].details["eps"] == 2.0
+        assert result.data[0].details["extra"] == "from_b"
