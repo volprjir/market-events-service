@@ -8,8 +8,8 @@ class Settings(BaseSettings):
     redis_url: str = "redis://localhost:6380"
     provider_a_api_key: str = "test-key-a"
     provider_b_api_key: str = "test-key-b"
-    max_retries: int
-    max_pages: int
+    max_retries: int = 3
+    max_pages: int = 10
     log_level: str = "INFO"
     env: str = "development"
 
