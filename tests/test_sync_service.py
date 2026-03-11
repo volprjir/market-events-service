@@ -4,7 +4,7 @@ from unittest.mock import AsyncMock
 import pytest
 
 from app.core.dto import EventDto
-from app.services.sync_service import SyncService
+from app.services.market_data_service import MarketDataService
 
 
 # Local fixtures
@@ -24,8 +24,8 @@ def provider_b_mock(make_event) -> AsyncMock:
 
 
 @pytest.fixture
-def sync_service(provider_a_mock, provider_b_mock) -> SyncService:
-    return SyncService(provider_a_mock, provider_b_mock)
+def sync_service(provider_a_mock, provider_b_mock) -> MarketDataService:
+    return MarketDataService(provider_a_mock, provider_b_mock)
 
 
 def failing_provider() -> AsyncMock:
@@ -95,7 +95,7 @@ class TestFetchData:
         else:
             pa.fetch_events = AsyncMock(return_value=[a_event])
             pb.fetch_events = AsyncMock(side_effect=RuntimeError("down"))
-        result = await SyncService(pa, pb).fetch_data(["AAPL", "MSFT"])
+        result = await MarketDataService(pa, pb).fetch_data(["AAPL", "MSFT"])
         assert len(result.data) == 1
         assert result.data[0].symbol == expected_symbol
 
@@ -108,7 +108,7 @@ class TestFetchData:
         provider_b_mock.fetch_events.assert_called_once()
 
     async def test_both_providers_fail_raises_runtime_error(self):
-        svc = SyncService(failing_provider(), failing_provider())
+        svc = MarketDataService(failing_provider(), failing_provider())
         with pytest.raises(RuntimeError, match="All providers failed"):
             await svc.fetch_data(["AAPL"])
 
@@ -119,6 +119,6 @@ class TestFetchData:
         pa.fetch_events = AsyncMock(return_value=[shared])
         pb = AsyncMock()
         pb.fetch_events = AsyncMock(return_value=[b_extra])
-        result = await SyncService(pa, pb).fetch_data(["AAPL"])
+        result = await MarketDataService(pa, pb).fetch_data(["AAPL"])
         assert result.data[0].details["eps"] == 2.0
         assert result.data[0].details["extra"] == "from_b"
