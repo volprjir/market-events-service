@@ -1,5 +1,4 @@
 from datetime import date
-from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
@@ -9,38 +8,8 @@ from app.services.provider_b_service import ProviderBService
 
 
 @pytest.fixture
-def make_event():
-    """Return a factory that creates EventDto instances with sensible defaults."""
-
-    def _factory(
-        symbol: str = "AAPL",
-        event_type: str = "earnings",
-        event_date: date = date(2026, 4, 1),
-        title: str = "Test event",
-        details: dict | None = None,
-    ) -> EventDto:
-        return EventDto(
-            symbol=symbol,
-            event_type=event_type,
-            event_date=event_date,
-            title=title,
-            details=details or {},
-        )
-
-    return _factory
-
-
-@pytest.fixture
-def make_async_cm():
-    """Return a factory that wraps an AsyncMock instance in an async context-manager."""
-
-    def _factory(instance: AsyncMock) -> MagicMock:
-        cm = MagicMock()
-        cm.__aenter__ = AsyncMock(return_value=instance)
-        cm.__aexit__ = AsyncMock(return_value=False)
-        return cm
-
-    return _factory
+def event() -> EventDto:
+    return EventDto(symbol="AAPL", event_type="earnings", event_date=date(2026, 4, 1), title="Test event", details={})
 
 
 @pytest.fixture
