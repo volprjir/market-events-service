@@ -1,15 +1,18 @@
-from datetime import date
+import uuid
+from datetime import date, datetime
 from typing import Any
 
 from pydantic import BaseModel, field_validator
 
 
 class EventDto(BaseModel):
+    id: uuid.UUID | None = None
     symbol: str
     event_type: str
     event_date: date
     title: str
     details: dict[str, Any] = {}
+    created_at: datetime | None = None
 
     @field_validator("symbol")
     @classmethod
