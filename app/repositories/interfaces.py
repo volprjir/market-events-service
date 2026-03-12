@@ -1,3 +1,4 @@
+import uuid
 from datetime import date
 from typing import Any, Protocol, runtime_checkable
 
@@ -30,4 +31,8 @@ class EventRepositoryProtocol(Protocol):
         to_date: date | None = None,
     ) -> list[EventDto]:
         """Return events matching the given filters."""
+        ...
+
+    async def get_event_by_id(self, event_id: uuid.UUID) -> EventDto | None:
+        """Return a single event by primary key, or None if not found."""
         ...

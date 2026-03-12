@@ -1,3 +1,3 @@
-from app.repositories.interfaces import CacheProtocol, CacheRepositoryProtocol, EventRepositoryProtocol
+from app.repositories.interfaces import CacheProtocol, EventRepositoryProtocol
 
-__all__ = ["CacheProtocol", "CacheRepositoryProtocol", "EventRepositoryProtocol"]
+__all__ = ["CacheProtocol", "EventRepositoryProtocol"]
