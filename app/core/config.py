@@ -13,9 +13,9 @@ class Settings(BaseSettings):
     log_level: str = "INFO"
     env: str = "development"
 
-    # Cache TTLs in seconds
-    cache_list_ttl: int = 300   # 5 minutes
-    cache_single_ttl: int = 600  # 10 minutes
+    cache_ttl_seconds: int = 300  # 5 minutes
+
+    sync_cooldown_seconds: int = 3600
 
     model_config = SettingsConfigDict(
         env_file=".env",

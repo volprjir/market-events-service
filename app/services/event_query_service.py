@@ -12,11 +12,9 @@ class EventQueryService:
         self,
         event_repository: EventRepositoryProtocol,
         cache: CacheProtocol,
-        cache_ttl_seconds: int = 60,
     ) -> None:
         self._event_repository = event_repository
         self._cache = cache
-        self._cache_ttl_seconds = cache_ttl_seconds
         self._logger = logging.getLogger(__name__)
 
     async def list_events(
@@ -46,7 +44,7 @@ class EventQueryService:
 
         try:
             payload = [e.model_dump(mode="json") for e in events]
-            await self._cache.set(key, payload, ttl_seconds=self._cache_ttl_seconds)
+            await self._cache.set(key, payload)
             self._logger.debug("cached %d events under key %s", len(events), key)
         except Exception as exc:
             self._logger.warning("cache set failed: %s", exc)
@@ -70,7 +68,7 @@ class EventQueryService:
             return None
 
         try:
-            await self._cache.set(key, event.model_dump(mode="json"), ttl_seconds=self._cache_ttl_seconds)
+            await self._cache.set(key, event.model_dump(mode="json"))
             self._logger.debug("cached event under key %s", key)
         except Exception as exc:
             self._logger.warning("cache set failed: %s", exc)

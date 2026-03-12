@@ -16,10 +16,11 @@ class RedisCache(CacheProtocol):
     explicit lifecycle management is required.
     """
 
-    def __init__(self, url: str) -> None:
+    def __init__(self, url: str, default_ttl_seconds: int = 300) -> None:
         import redis.asyncio as aioredis
 
         self._logger = logging.getLogger(__name__)
+        self._default_ttl_seconds = default_ttl_seconds
         self._redis: aioredis.Redis = aioredis.Redis.from_url(
             url, encoding="utf-8", decode_responses=True
         )
@@ -54,9 +55,10 @@ class RedisCache(CacheProtocol):
             value: JSON-serialisable value; datetime is coerced to str.
             ttl_seconds: Redis EXPIRE in seconds; None means no expiry.
         """
-        self._logger.debug(f"Setting {key} to {value} with TTL {ttl_seconds} seconds")
+        ttl = ttl_seconds if ttl_seconds is not None else self._default_ttl_seconds
+        self._logger.debug(f"Setting {key} to {value} with TTL {ttl} seconds")
         payload = json.dumps(value, default=str)
-        await self._redis.set(key, payload, ex=ttl_seconds)
+        await self._redis.set(key, payload, ex=ttl)
 
     async def delete(self, key: str) -> bool:
         """Delete *key* from Redis.
