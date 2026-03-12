@@ -25,7 +25,7 @@ def provider_b_mock() -> AsyncMock:
 
 
 @pytest.fixture
-def sync_service(provider_a_mock, provider_b_mock) -> MarketDataService:
+def market_data_service(provider_a_mock, provider_b_mock) -> MarketDataService:
     return MarketDataService(provider_a_mock, provider_b_mock)
 
 
@@ -46,40 +46,40 @@ class TestDeduplicate:
         (["AAPL/earnings"], [], 1),                  # A-only
         ([], [], 0),                                 # both empty
     ])
-    def test_output_count(self, sync_service, a_events, b_events, expected_count):
+    def test_output_count(self, market_data_service, a_events, b_events, expected_count):
         def parse(spec: str) -> EventDto:
             symbol, event_type = spec.split("/")
             return EventDto(symbol=symbol, event_type=event_type, event_date=date(2026, 4, 1), title="Test event", details={})
 
-        result = sync_service.deduplicate(
+        result = market_data_service.deduplicate(
             [parse(s) for s in a_events],
             [parse(s) for s in b_events],
         )
         assert len(result) == expected_count
 
-    def test_provider_a_details_take_precedence_on_overlap(self, sync_service):
+    def test_provider_a_details_take_precedence_on_overlap(self, market_data_service):
         a = EventDto(symbol="AAPL", event_type="earnings", event_date=date(2026, 4, 1), title="Test event", details={"eps": 2.0, "a_only": True})
         b = EventDto(symbol="AAPL", event_type="earnings", event_date=date(2026, 4, 1), title="Test event", details={"eps": 1.0, "b_only": True})
-        (result,) = sync_service.deduplicate([a], [b])
+        (result,) = market_data_service.deduplicate([a], [b])
         assert result.details["eps"] == 2.0        # A wins on conflict
         assert result.details["a_only"] is True    # A's unique fields kept
         assert result.details["b_only"] is True    # B's unique fields merged in
 
-    def test_different_dates_are_separate_events(self, sync_service):
+    def test_different_dates_are_separate_events(self, market_data_service):
         a = EventDto(symbol="AAPL", event_type="earnings", event_date=date(2026, 4, 1), title="Test event", details={})
         b = EventDto(symbol="AAPL", event_type="earnings", event_date=date(2026, 7, 1), title="Test event", details={})
-        assert len(sync_service.deduplicate([a], [b])) == 2
+        assert len(market_data_service.deduplicate([a], [b])) == 2
 
 
 class TestFetchData:
-    async def test_merges_both_providers(self, sync_service):
-        result = await sync_service.fetch_data(["AAPL", "MSFT"])
+    async def test_merges_both_providers(self, market_data_service):
+        result = await market_data_service.fetch_data(["AAPL", "MSFT"])
         assert len(result.data) == 2
 
     async def test_passes_symbols_and_days_ahead_to_both_providers(
-        self, sync_service, provider_a_mock, provider_b_mock
+        self, market_data_service, provider_a_mock, provider_b_mock
     ):
-        await sync_service.fetch_data(["AAPL", "MSFT"], days_ahead=14)
+        await market_data_service.fetch_data(["AAPL", "MSFT"], days_ahead=14)
         provider_a_mock.fetch_events.assert_called_once_with(["AAPL", "MSFT"], 14)
         provider_b_mock.fetch_events.assert_called_once_with(["AAPL", "MSFT"], 14)
 
@@ -102,11 +102,11 @@ class TestFetchData:
         assert result.data[0].symbol == expected_symbol
 
     async def test_both_providers_always_called(
-        self, sync_service, provider_a_mock, provider_b_mock
+        self, market_data_service, provider_a_mock, provider_b_mock
     ):
         """Even when one provider fails, the other must still be awaited."""
         provider_a_mock.fetch_events.side_effect = RuntimeError()
-        await sync_service.fetch_data(["AAPL"])
+        await market_data_service.fetch_data(["AAPL"])
         provider_b_mock.fetch_events.assert_called_once()
 
     async def test_both_providers_fail_raises_runtime_error(self, failing_service):
