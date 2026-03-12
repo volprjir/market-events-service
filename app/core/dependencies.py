@@ -9,7 +9,7 @@ from app.core.database import get_session
 from app.infrastructure.cache.redis_client import RedisCache
 from app.repositories import CacheProtocol, EventRepositoryProtocol
 from app.repositories.event_repository import EventRepository
-from app.services import ProviderAService, ProviderBService, MarketDataService, SyncService, EventQueryService
+from app.services import ProviderAService, ProviderBService, MarketDataService, SyncService, EventQueryService, HealthService
 
 SessionDep = Annotated[AsyncSession, Depends(get_session)]
 
@@ -56,6 +56,13 @@ async def get_event_query_service(
     cache: CacheProtocol = Depends(get_cache_client),
 ) -> EventQueryService:
     return EventQueryService(event_repo, cache)
+
+
+async def get_health_service(
+    session: SessionDep,
+    cache: CacheProtocol = Depends(get_cache_client),
+) -> HealthService:
+    return HealthService(cache, session)
 
 
 async def get_sync_service(

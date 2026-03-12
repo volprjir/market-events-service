@@ -1,5 +1,6 @@
 from datetime import date
-
+from unittest.mock import AsyncMock
+import uuid
 import pytest
 
 from app.core.dto import EventDto
@@ -8,8 +9,28 @@ from app.services.provider_b_service import ProviderBService
 
 
 @pytest.fixture
-def event() -> EventDto:
-    return EventDto(symbol="AAPL", event_type="earnings", event_date=date(2026, 4, 1), title="Test event", details={})
+def event_id() -> uuid.UUID:
+    return uuid.uuid4()
+
+
+@pytest.fixture
+def event(event_id) -> EventDto:
+    return EventDto(id=event_id, symbol="AAPL", event_type="earnings", event_date=date(2026, 4, 1), title="Test event", details={})
+
+
+@pytest.fixture
+def mock_cache() -> AsyncMock:
+    return AsyncMock()
+
+
+@pytest.fixture
+def mock_repo() -> AsyncMock:
+    return AsyncMock()
+
+
+@pytest.fixture
+def mock_session():
+    return AsyncMock()
 
 
 @pytest.fixture

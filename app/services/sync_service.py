@@ -2,7 +2,7 @@ import logging
 import time
 
 from app.core.cache_keys import CacheKeys
-from app.core.dto import SyncResultDto, ProviderFetchResultsDto
+from app.core.dto import SyncResultDto, ProviderFetchResultsDto, SyncStatus
 from app.repositories.interfaces import CacheProtocol, EventRepositoryProtocol
 from app.services.market_data_service import MarketDataService
 
@@ -44,7 +44,7 @@ class SyncService:
 
         if not symbols_to_sync:
             return SyncResultDto(
-                status="ok",
+                status=SyncStatus.OK,
                 symbols_synced=[],
                 symbols_skipped=skipped,
                 events_created=0,

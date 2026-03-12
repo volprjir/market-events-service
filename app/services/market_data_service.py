@@ -1,7 +1,7 @@
 import asyncio
 import logging
 
-from app.core.dto import EventDto, ProviderFetchResultsDto
+from app.core.dto import EventDto, ProviderFetchResultsDto, SyncStatus
 from app.services.interfaces import EventProviderProtocol
 
 
@@ -124,7 +124,7 @@ class MarketDataService:
             raise RuntimeError("All providers failed.")
 
         return ProviderFetchResultsDto(
-            status="partial" if errors else "ok",
+            status=SyncStatus.PARTIAL if errors else SyncStatus.OK,
             errors=errors,
             data=self.deduplicate(provider_a_data, provider_b_data),
         )

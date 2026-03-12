@@ -1,8 +1,22 @@
 import uuid
 from datetime import date, datetime
+from enum import Enum
 from typing import Any
 
 from pydantic import BaseModel, field_validator
+
+
+class SyncStatus(str, Enum):
+    OK      = "ok"
+    PARTIAL = "partial"
+
+class HealthStatus(str, Enum):
+    OK       = "ok"
+    DEGRADED = "degraded"
+
+class ComponentStatus(str, Enum):
+    OK    = "ok"
+    ERROR = "error"
 
 
 class EventDto(BaseModel):
@@ -25,7 +39,7 @@ class EventDto(BaseModel):
         return v.strip().lower()
 
 class SyncResultDto(BaseModel):
-    status: str
+    status: SyncStatus
     symbols_synced: list[str]
     symbols_skipped: list[str]
     events_created: int
@@ -33,6 +47,12 @@ class SyncResultDto(BaseModel):
     errors: list[str]
 
 class ProviderFetchResultsDto(BaseModel):
-    status: str
+    status: SyncStatus
     errors: list[str]
     data: list[EventDto]
+
+
+class HealthDto(BaseModel):
+    status: HealthStatus
+    redis: ComponentStatus
+    db: ComponentStatus
