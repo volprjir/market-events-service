@@ -125,7 +125,7 @@ def cache_result_not_found():
 @pytest.fixture
 def sync_result():
     return SyncResultDto(
-        status=SyncStatus.OK,
+        status=SyncStatus.COMPLETED,
         symbols_synced=["AAPL"],
         symbols_skipped=[],
         events_created=5,
@@ -353,11 +353,11 @@ class TestSyncEvents:
         mock_sync_service.sync = AsyncMock(return_value=sync_result)
 
         async with client as c:
-            resp = await c.post("/api/v1/sync", json={"symbols": ["AAPL"]})
+            resp = await c.post("/api/v1/events/sync", json={"symbols": ["AAPL"]})
 
         assert resp.status_code == 200
         body = resp.json()
-        assert body["status"] == "ok"
+        assert body["status"] == "completed"
         assert body["symbols_synced"] == ["AAPL"]
         assert body["events_created"] == 5
 
@@ -365,7 +365,7 @@ class TestSyncEvents:
         mock_sync_service.sync = AsyncMock(return_value=sync_result)
 
         async with client as c:
-            await c.post("/api/v1/sync", json={"symbols": ["AAPL", "MSFT"], "force": True})
+            await c.post("/api/v1/events/sync", json={"symbols": ["AAPL", "MSFT"], "force": True})
 
         mock_sync_service.sync.assert_called_once_with(symbols=["AAPL", "MSFT"], force=True)
 
@@ -373,7 +373,7 @@ class TestSyncEvents:
         mock_sync_service.sync = AsyncMock(return_value=sync_result)
 
         async with client as c:
-            await c.post("/api/v1/sync", json={"symbols": ["AAPL"]})
+            await c.post("/api/v1/events/sync", json={"symbols": ["AAPL"]})
 
         mock_sync_service.sync.assert_called_once_with(symbols=["AAPL"], force=False)
 
@@ -381,7 +381,7 @@ class TestSyncEvents:
         mock_sync_service.sync = AsyncMock(return_value=partial_sync_result)
 
         async with client as c:
-            resp = await c.post("/api/v1/sync", json={"symbols": ["AAPL", "MSFT"]})
+            resp = await c.post("/api/v1/events/sync", json={"symbols": ["AAPL", "MSFT"]})
 
         body = resp.json()
         assert body["status"] == "partial"
@@ -390,7 +390,7 @@ class TestSyncEvents:
 
     async def test_sync_missing_symbols_returns_422(self, client):
         async with client as c:
-            resp = await c.post("/api/v1/sync", json={})
+            resp = await c.post("/api/v1/events/sync", json={})
 
         assert resp.status_code == 422
 

@@ -18,7 +18,7 @@ def mock_repo():
 @pytest.fixture
 def mock_market_data(event):
     svc = AsyncMock()
-    svc.fetch_data.return_value = ProviderFetchResultsDto(status="ok", errors=[], data=[event])
+    svc.fetch_data.return_value = ProviderFetchResultsDto(status="completed", errors=[], data=[event])
     return svc
 
 
@@ -81,4 +81,4 @@ class TestSync:
         assert result.symbols_skipped == []
         assert result.events_created == 3
         assert result.events_updated == 1
-        assert result.status == "ok"
+        assert result.status == "completed"

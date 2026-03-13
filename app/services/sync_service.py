@@ -44,7 +44,7 @@ class SyncService:
 
         if not symbols_to_sync:
             return SyncResultDto(
-                status=SyncStatus.OK,
+                status=SyncStatus.COMPLETED,
                 symbols_synced=[],
                 symbols_skipped=skipped,
                 events_created=0,

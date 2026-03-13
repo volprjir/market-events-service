@@ -124,7 +124,7 @@ class MarketDataService:
             raise RuntimeError("All providers failed.")
 
         return ProviderFetchResultsDto(
-            status=SyncStatus.PARTIAL if errors else SyncStatus.OK,
+            status=SyncStatus.PARTIAL if errors else SyncStatus.COMPLETED,
             errors=errors,
             data=self.deduplicate(provider_a_data, provider_b_data),
         )

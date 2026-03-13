@@ -12,7 +12,7 @@ from app.services.sync_service import SyncService
 router = APIRouter()
 
 
-@router.post("/sync", response_model=SyncResultDto)
+@router.post("/events/sync", response_model=SyncResultDto)
 async def sync_events(
     body: SyncRequest,
     service: SyncService = Depends(get_sync_service),

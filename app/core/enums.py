@@ -2,8 +2,8 @@ from enum import Enum
 
 
 class SyncStatus(str, Enum):
-    OK      = "ok"
-    PARTIAL = "partial"
+    COMPLETED = "completed"
+    PARTIAL   = "partial"
 
 class HealthStatus(str, Enum):
     OK       = "ok"
