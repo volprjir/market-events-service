@@ -1,22 +1,10 @@
 import uuid
 from datetime import date, datetime
-from enum import Enum
 from typing import Any
 
 from pydantic import BaseModel, field_validator
 
-
-class SyncStatus(str, Enum):
-    OK      = "ok"
-    PARTIAL = "partial"
-
-class HealthStatus(str, Enum):
-    OK       = "ok"
-    DEGRADED = "degraded"
-
-class ComponentStatus(str, Enum):
-    OK    = "ok"
-    ERROR = "error"
+from app.core.enums import SyncStatus, ComponentStatus, HealthStatus
 
 
 class EventDto(BaseModel):
