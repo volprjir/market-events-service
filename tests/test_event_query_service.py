@@ -1,7 +1,7 @@
-
 from unittest.mock import AsyncMock
 
 import pytest
+
 from app.services.event_query_service import EventQueryService
 
 
@@ -12,10 +12,12 @@ def service(mock_repo, mock_cache) -> EventQueryService:
 
 class TestListEvents:
     async def test_list_events_cache_hit(self, service, mock_cache, mock_repo, event):
-        mock_cache.get = AsyncMock(return_value={
-            "data": [event.model_dump(mode="json")],
-            "total": 1,
-        })
+        mock_cache.get = AsyncMock(
+            return_value={
+                "data": [event.model_dump(mode="json")],
+                "total": 1,
+            }
+        )
 
         result = await service.list_events(symbols=["AAPL"])
 
@@ -42,6 +44,7 @@ class TestListEvents:
         mock_repo.list_events = AsyncMock(return_value=([event], 1))
 
         import logging
+
         with caplog.at_level(logging.WARNING):
             result = await service.list_events(symbols=["AAPL"])
 
@@ -89,6 +92,7 @@ class TestGetEventById:
         mock_repo.get_event_by_id = AsyncMock(return_value=event)
 
         import logging
+
         with caplog.at_level(logging.WARNING):
             result = await service.get_event_by_id(event_id)
 

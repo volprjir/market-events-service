@@ -2,18 +2,18 @@ import logging
 import time
 
 from app.core.cache_keys import CacheKeys
-from app.core.dto import SyncResultDto, ProviderFetchResultsDto, SyncStatus
+from app.core.dto import ProviderFetchResultsDto, SyncResultDto, SyncStatus
 from app.repositories.interfaces import CacheProtocol, EventRepositoryProtocol
 from app.services.market_data_service import MarketDataService
 
 
 class SyncService:
     def __init__(
-            self,
-            market_data_service: MarketDataService,
-            event_repository: EventRepositoryProtocol,
-            cache: CacheProtocol,
-            sync_cooldown_seconds: int = 3600,
+        self,
+        market_data_service: MarketDataService,
+        event_repository: EventRepositoryProtocol,
+        cache: CacheProtocol,
+        sync_cooldown_seconds: int = 3600,
     ) -> None:
         self._sync_cooldown_seconds = sync_cooldown_seconds
         self._cache = cache
@@ -52,9 +52,7 @@ class SyncService:
                 errors=[],
             )
 
-        result: ProviderFetchResultsDto = await self._market_data_service.fetch_data(
-            symbols_to_sync
-        )
+        result: ProviderFetchResultsDto = await self._market_data_service.fetch_data(symbols_to_sync)
         created, updated = await self._event_repository.upsert_events(result.data)
         now = time.time()
         for symbol in symbols_to_sync:

@@ -3,7 +3,6 @@ import pytest
 from app.services.health_service import HealthService
 
 
-
 @pytest.fixture
 def service(mock_cache, mock_session):
     return HealthService(mock_cache, mock_session)
@@ -38,10 +37,10 @@ class TestHealthService:
 
     async def test_redis_error_does_not_prevent_db_check(self, service, mock_cache, mock_session):
         mock_cache.size.side_effect = RuntimeError("Redis down")
-        result = await service.check()
+        await service.check()
         mock_session.execute.assert_awaited_once()
 
     async def test_db_error_does_not_prevent_redis_check(self, service, mock_cache, mock_session):
         mock_session.execute.side_effect = RuntimeError("DB down")
-        result = await service.check()
+        await service.check()
         mock_cache.size.assert_awaited_once()

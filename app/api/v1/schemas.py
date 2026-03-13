@@ -4,7 +4,7 @@ from typing import Any
 
 from pydantic import BaseModel
 
-from app.core.enums import HealthStatus, ComponentStatus
+from app.core.enums import ComponentStatus, HealthStatus
 
 
 class SyncRequest(BaseModel):

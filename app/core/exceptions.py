@@ -23,9 +23,7 @@ def register_exception_handlers(app: FastAPI) -> None:
             headers={"Retry-After": str(settings.rate_limit_period_seconds)},
         )
 
-    async def validation_exception_handler(
-        request: Request, exc: RequestValidationError
-    ) -> JSONResponse:
+    async def validation_exception_handler(request: Request, exc: RequestValidationError) -> JSONResponse:
         return JSONResponse(
             status_code=422,
             content={

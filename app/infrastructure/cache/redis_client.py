@@ -21,9 +21,7 @@ class RedisCache(CacheProtocol):
 
         self._logger = logging.getLogger(__name__)
         self._default_ttl_seconds = default_ttl_seconds
-        self._redis: aioredis.Redis = aioredis.Redis.from_url(
-            url, encoding="utf-8", decode_responses=True
-        )
+        self._redis: aioredis.Redis = aioredis.Redis.from_url(url, encoding="utf-8", decode_responses=True)
         self._logger.debug(f"Connected to {url}")
 
     async def get(self, key: str) -> Any | None:

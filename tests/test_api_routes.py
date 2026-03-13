@@ -6,6 +6,7 @@ A fresh FastAPI app is created per session with rate-limiting disabled
 (no Redis needed). Service-layer dependencies are replaced with AsyncMocks
 via FastAPI's dependency_overrides.
 """
+
 import uuid
 from datetime import date, datetime
 from unittest.mock import AsyncMock, patch
@@ -29,6 +30,7 @@ from app.core.dto import (
 from app.core.enums import ComponentStatus, HealthStatus, SyncStatus
 from app.main import create_app
 
+
 @pytest.fixture(scope="session")
 def test_app():
     test_settings = Settings(rate_limit_enabled=False)
@@ -38,6 +40,7 @@ def test_app():
         patch("app.main.get_settings", return_value=test_settings),
     ):
         return create_app()
+
 
 @pytest.fixture
 def client(test_app):
@@ -202,7 +205,9 @@ class TestGetEvents:
 
         assert resp.headers["x-cache"] == "HIT"
 
-    async def test_has_more_true_when_more_pages(self, client, mock_event_query_service, list_result_page_of_two_from_five):
+    async def test_has_more_true_when_more_pages(
+        self, client, mock_event_query_service, list_result_page_of_two_from_five
+    ):
         mock_event_query_service.list_events = AsyncMock(return_value=list_result_page_of_two_from_five)
 
         async with client as c:

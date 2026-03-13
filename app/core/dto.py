@@ -4,7 +4,7 @@ from typing import Any
 
 from pydantic import BaseModel, field_validator
 
-from app.core.enums import SyncStatus, ComponentStatus, HealthStatus
+from app.core.enums import ComponentStatus, HealthStatus, SyncStatus
 
 
 class EventDto(BaseModel):
@@ -26,6 +26,7 @@ class EventDto(BaseModel):
     def normalise_event_type(cls, v: str) -> str:
         return v.strip().lower()
 
+
 class CacheResultDto(BaseModel):
     data: list[EventDto] | EventDto | None
     cache_hit: bool
@@ -39,6 +40,7 @@ class SyncResultDto(BaseModel):
     events_updated: int
     errors: list[str]
 
+
 class ProviderFetchResultsDto(BaseModel):
     status: SyncStatus
     errors: list[str]
@@ -49,6 +51,7 @@ class HealthDto(BaseModel):
     status: HealthStatus
     redis: ComponentStatus
     db: ComponentStatus
+
 
 class EventListResultDto(BaseModel):
     data: list[EventDto]

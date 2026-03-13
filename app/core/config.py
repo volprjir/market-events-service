@@ -37,6 +37,7 @@ class Settings(BaseSettings):
         case_sensitive=True,
     )
 
+
 @lru_cache
 def get_settings() -> Settings:
     """Return cached settings instance."""

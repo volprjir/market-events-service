@@ -1,10 +1,10 @@
 from fastapi import FastAPI
 
+from app.api.router import router
 from app.core.config import get_settings
 from app.core.exceptions import register_exception_handlers
 from app.core.limiter import setup_rate_limiting
 from app.core.middleware import setup_middleware
-from app.api.router import router
 
 settings = get_settings()
 

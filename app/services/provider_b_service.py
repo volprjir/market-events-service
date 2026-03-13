@@ -1,9 +1,9 @@
 import asyncio
 import logging
+from datetime import datetime
 
 from app.core.dto import EventDto
 from providers.provider_b import ProviderB, ProviderTimeoutError, RateLimitError
-from datetime import datetime
 
 EVENT_TYPE_MAP_B: dict[str, str] = {
     "earnings_release": "earnings",
@@ -151,21 +151,17 @@ class ProviderBService:
 
                 for attempt in range(self._max_retries):
                     try:
-                        result = await provider.fetch_events(
-                            symbols, days_ahead=days_ahead, cursor=cursor
-                        )
+                        result = await provider.fetch_events(symbols, days_ahead=days_ahead, cursor=cursor)
                         break
                     except RateLimitError as exc:
                         if attempt < self._max_retries - 1:
-                            self._logger.warning(
-                                "Provider B rate limit hit, sleeping %ss", exc.retry_after
-                            )
+                            self._logger.warning("Provider B rate limit hit, sleeping %ss", exc.retry_after)
                             await asyncio.sleep(exc.retry_after)
                         else:
                             raise
                     except ProviderTimeoutError:
                         if attempt < self._max_retries - 1:
-                            backoff = 2 ** attempt
+                            backoff = 2**attempt
                             self._logger.warning("Provider B timeout, retrying in %ss", backoff)
                             await asyncio.sleep(backoff)
                         else:
@@ -179,9 +175,7 @@ class ProviderBService:
                 for raw in page_events:
                     event_id = str(raw.get("id") or "")
                     if event_id and event_id in seen_ids:
-                        self._logger.warning(
-                            "Provider B: pagination stuck at page %d, aborting", page_num
-                        )
+                        self._logger.warning("Provider B: pagination stuck at page %d, aborting", page_num)
                         stuck = True
                         break
                     if event_id:

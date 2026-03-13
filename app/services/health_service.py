@@ -3,7 +3,7 @@ import logging
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.dto import HealthDto, HealthStatus, ComponentStatus
+from app.core.dto import ComponentStatus, HealthDto, HealthStatus
 from app.repositories.interfaces import CacheProtocol
 
 

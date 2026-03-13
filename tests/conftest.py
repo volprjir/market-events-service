@@ -1,6 +1,7 @@
+import uuid
 from datetime import date
 from unittest.mock import AsyncMock
-import uuid
+
 import pytest
 
 from app.core.dto import EventDto
@@ -15,7 +16,9 @@ def event_id() -> uuid.UUID:
 
 @pytest.fixture
 def event(event_id) -> EventDto:
-    return EventDto(id=event_id, symbol="AAPL", event_type="earnings", event_date=date(2026, 4, 1), title="Test event", details={})
+    return EventDto(
+        id=event_id, symbol="AAPL", event_type="earnings", event_date=date(2026, 4, 1), title="Test event", details={}
+    )
 
 
 @pytest.fixture

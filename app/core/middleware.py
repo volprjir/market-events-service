@@ -1,7 +1,7 @@
 import logging
 import time
 import uuid
-from typing import Callable, Awaitable
+from collections.abc import Awaitable, Callable
 
 from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
@@ -25,9 +25,7 @@ def setup_middleware(app: FastAPI) -> None:
     )
 
     @app.middleware("http")
-    async def request_tracing(
-        request: Request, call_next: Callable[[Request], Awaitable[Response]]
-    ) -> Response:
+    async def request_tracing(request: Request, call_next: Callable[[Request], Awaitable[Response]]) -> Response:
         request_id = str(uuid.uuid4())
         request.state.request_id = request_id
         start = time.perf_counter()

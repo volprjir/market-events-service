@@ -26,9 +26,9 @@ class MarketDataService:
         self._provider_b = provider_b
 
     def deduplicate(
-            self,
-            provider_a_data: list[EventDto],
-            provider_b_data: list[EventDto],
+        self,
+        provider_a_data: list[EventDto],
+        provider_b_data: list[EventDto],
     ) -> list[EventDto]:
         """Merge two event lists, deduplicating by ``(symbol, event_type, event_date)``.
 
@@ -65,7 +65,9 @@ class MarketDataService:
                 seen[key] = existing.model_copy(update={"details": merged_details})
                 self._logger.debug(
                     "Deduplicated event: symbol=%s type=%s date=%s",
-                    event.symbol, event.event_type, event.event_date,
+                    event.symbol,
+                    event.event_type,
+                    event.event_date,
                 )
             else:
                 seen[key] = event
@@ -112,14 +114,10 @@ class MarketDataService:
 
         if isinstance(results[0], BaseException):
             self._logger.error("Provider A failed: %s", results[0], exc_info=results[0])
-            errors.append(
-                f"Provider A: {results[0]}"
-            )
+            errors.append(f"Provider A: {results[0]}")
         if isinstance(results[1], BaseException):
             self._logger.error("Provider B failed: %s", results[1], exc_info=results[1])
-            errors.append(
-                f"Provider B: {results[1]}"
-            )
+            errors.append(f"Provider B: {results[1]}")
         if not provider_a_data and not provider_b_data:
             raise RuntimeError("All providers failed.")
 

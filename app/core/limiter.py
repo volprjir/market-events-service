@@ -13,8 +13,8 @@ logger = logging.getLogger(__name__)
 def build_rate_limit_string(settings: Settings) -> str:
     n = settings.rate_limit_requests
     seconds = settings.rate_limit_period_seconds
-    MAP = {1: "second", 60: "minute", 3600: "hour", 86400: "day"}
-    period = MAP.get(seconds, f"{seconds} second")
+    period_map = {1: "second", 60: "minute", 3600: "hour", 86400: "day"}
+    period = period_map.get(seconds, f"{seconds} second")
     return f"{n} per {period}"
 
 
@@ -25,9 +25,7 @@ def setup_rate_limiting(app: FastAPI) -> None:
         return
 
     if not settings.redis_url:
-        logger.warning(
-            "RATE_LIMIT_ENABLED=true but REDIS_URL is not set — rate limiting disabled"
-        )
+        logger.warning("RATE_LIMIT_ENABLED=true but REDIS_URL is not set — rate limiting disabled")
         return
 
     limit_string = build_rate_limit_string(settings)

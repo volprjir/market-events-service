@@ -77,7 +77,12 @@ class EventRepository(EventRepositoryProtocol):
         """Return (events, total) matching the given filters using a single window-function query."""
         self._logger.debug(
             "list_events query: symbols=%s event_type=%s from_date=%s to_date=%s limit=%d offset=%d",
-            symbols, event_type, from_date, to_date, limit, offset,
+            symbols,
+            event_type,
+            from_date,
+            to_date,
+            limit,
+            offset,
         )
         count_col = func.count().over().label("total")
         stmt = self._apply_filters(select(Event, count_col), symbols, event_type, from_date, to_date)

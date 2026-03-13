@@ -7,8 +7,8 @@ from app.core.dto import EventDto
 from app.services.provider_a_service import ProviderAService
 from providers.provider_a import ProviderUnavailableError, RateLimitError
 
-
 # Local fixtures
+
 
 @pytest.fixture
 def raw_event() -> dict:
@@ -99,10 +99,13 @@ class TestFetchEvents:
         result = await provider_a_service.fetch_events(["AAPL", "MSFT"])
         assert len(result) == 2
 
-    @pytest.mark.parametrize("error,expected_sleep", [
-        (RateLimitError(retry_after=5), 5),
-        (ProviderUnavailableError("5xx"), 1),  # backoff: 2**0 = 1
-    ])
+    @pytest.mark.parametrize(
+        "error,expected_sleep",
+        [
+            (RateLimitError(retry_after=5), 5),
+            (ProviderUnavailableError("5xx"), 1),  # backoff: 2**0 = 1
+        ],
+    )
     async def test_retries_on_transient_error_then_succeeds(
         self, provider_a_service, patched_provider_a, raw_event, error, expected_sleep
     ):
@@ -112,10 +115,13 @@ class TestFetchEvents:
         assert len(result) == 1
         mock_sleep.assert_called_once_with(expected_sleep)
 
-    @pytest.mark.parametrize("error", [
-        RateLimitError(retry_after=1),
-        ProviderUnavailableError("down"),
-    ])
+    @pytest.mark.parametrize(
+        "error",
+        [
+            RateLimitError(retry_after=1),
+            ProviderUnavailableError("down"),
+        ],
+    )
     async def test_raises_after_max_retries_exhausted(self, patched_provider_a, error):
         svc = ProviderAService(api_key="test-key", max_retries=2)
         patched_provider_a.fetch_events.side_effect = error

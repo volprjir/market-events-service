@@ -3,7 +3,7 @@ import logging
 from datetime import date
 
 from app.core.dto import EventDto
-from providers.provider_a import ProviderA, RateLimitError, ProviderUnavailableError
+from providers.provider_a import ProviderA, ProviderUnavailableError, RateLimitError
 
 
 class ProviderAService:
@@ -49,10 +49,7 @@ class ProviderAService:
             DTO's field validators.
         """
         raw_date = raw["date"]
-        if isinstance(raw_date, str):
-            event_date = date.fromisoformat(raw_date[:10])
-        else:
-            event_date = raw_date
+        event_date = date.fromisoformat(raw_date[:10]) if isinstance(raw_date, str) else raw_date
 
         details: dict = dict(raw.get("details") or {})
         metadata = raw.get("metadata") or {}
@@ -121,7 +118,7 @@ class ProviderAService:
                         raise
                 except ProviderUnavailableError:
                     if attempt < self._max_retries - 1:
-                        backoff = 2 ** attempt
+                        backoff = 2**attempt
                         self._logger.warning("Provider A unavailable, retrying in %ss", backoff)
                         await asyncio.sleep(backoff)
                     else:
