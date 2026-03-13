@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends
 
 from app.api.v1.schemas import HealthResponse
 from app.core.dependencies import get_health_service
-from app.services import HealthService
+from app.services.health_service import HealthService
 
 router = APIRouter()
 

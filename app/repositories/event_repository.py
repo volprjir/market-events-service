@@ -8,7 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.dto import EventDto
 from app.models.event import Event
-from app.repositories import EventRepositoryProtocol
+from app.repositories.interfaces import EventRepositoryProtocol
 
 
 class EventRepository(EventRepositoryProtocol):

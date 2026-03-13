@@ -2,7 +2,7 @@ import json
 import logging
 from typing import Any
 
-from app.repositories import CacheProtocol
+from app.repositories.interfaces import CacheProtocol
 
 
 class RedisCache(CacheProtocol):

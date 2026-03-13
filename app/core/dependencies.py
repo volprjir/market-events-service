@@ -7,16 +7,14 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.config import get_settings
 from app.core.database import get_session
 from app.infrastructure.cache.redis_client import RedisCache
-from app.repositories import CacheProtocol, EventRepositoryProtocol
 from app.repositories.event_repository import EventRepository
-from app.services import (
-    EventQueryService,
-    HealthService,
-    MarketDataService,
-    ProviderAService,
-    ProviderBService,
-    SyncService,
-)
+from app.repositories.interfaces import CacheProtocol, EventRepositoryProtocol
+from app.services.event_query_service import EventQueryService
+from app.services.health_service import HealthService
+from app.services.market_data_service import MarketDataService
+from app.services.provider_a_service import ProviderAService
+from app.services.provider_b_service import ProviderBService
+from app.services.sync_service import SyncService
 
 SessionDep = Annotated[AsyncSession, Depends(get_session)]
 

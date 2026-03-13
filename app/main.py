@@ -1,12 +1,23 @@
+from collections.abc import AsyncGenerator
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 
+import app.models.event  # noqa: F401 — registers Event with Base.metadata
 from app.api.router import router
 from app.core.config import get_settings
+from app.core.database import create_tables
 from app.core.exceptions import register_exception_handlers
 from app.core.limiter import setup_rate_limiting
 from app.core.middleware import setup_middleware
 
 settings = get_settings()
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
+    await create_tables()
+    yield
 
 
 def create_app() -> FastAPI:
@@ -16,6 +27,7 @@ def create_app() -> FastAPI:
         docs_url="/api/v1/docs",
         redoc_url="/api/v1/redoc",
         openapi_url="/api/v1/openapi.json",
+        lifespan=lifespan,
     )
 
     setup_middleware(app)
