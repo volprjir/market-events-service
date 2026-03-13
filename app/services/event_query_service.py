@@ -3,7 +3,7 @@ import uuid
 from datetime import date
 
 from app.core.cache_keys import CacheKeys
-from app.core.dto import EventDto
+from app.core.dto import CacheResult, EventDto
 from app.repositories.interfaces import CacheProtocol, EventRepositoryProtocol
 
 
@@ -23,14 +23,14 @@ class EventQueryService:
         event_type: str | None = None,
         from_date: date | None = None,
         to_date: date | None = None,
-    ) -> list[EventDto]:
+    ) -> CacheResult:
         key = CacheKeys.event_query(symbols, event_type, from_date, to_date)
 
         try:
             cached = await self._cache.get(key)
             if cached is not None:
                 self._logger.debug("cache hit: %s", key)
-                return [EventDto(**item) for item in cached]
+                return CacheResult(data=[EventDto(**item) for item in cached], cache_hit=True)
         except Exception as exc:
             self._logger.warning("cache get failed, falling back to DB: %s", exc)
 
@@ -49,23 +49,23 @@ class EventQueryService:
         except Exception as exc:
             self._logger.warning("cache set failed: %s", exc)
 
-        return events
+        return CacheResult(data=events, cache_hit=False)
 
-    async def get_event_by_id(self, event_id: uuid.UUID) -> EventDto | None:
+    async def get_event_by_id(self, event_id: uuid.UUID) -> CacheResult:
         key = CacheKeys.event_by_id(event_id)
 
         try:
             cached = await self._cache.get(key)
             if cached is not None:
                 self._logger.debug("cache hit: %s", key)
-                return EventDto(**cached)
+                return CacheResult(data=EventDto(**cached), cache_hit=True)
         except Exception as exc:
             self._logger.warning("cache get failed, falling back to DB: %s", exc)
 
         self._logger.debug("cache miss, querying DB: %s", key)
         event = await self._event_repository.get_event_by_id(event_id)
         if event is None:
-            return None
+            return CacheResult(data=None, cache_hit=False)
 
         try:
             await self._cache.set(key, event.model_dump(mode="json"))
@@ -73,4 +73,4 @@ class EventQueryService:
         except Exception as exc:
             self._logger.warning("cache set failed: %s", exc)
 
-        return event
+        return CacheResult(data=event, cache_hit=False)

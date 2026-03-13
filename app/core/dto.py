@@ -38,6 +38,11 @@ class EventDto(BaseModel):
     def normalise_event_type(cls, v: str) -> str:
         return v.strip().lower()
 
+class CacheResult(BaseModel):
+    data: list[EventDto] | EventDto | None
+    cache_hit: bool
+
+
 class SyncResultDto(BaseModel):
     status: SyncStatus
     symbols_synced: list[str]

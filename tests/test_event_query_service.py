@@ -16,8 +16,9 @@ class TestListEvents:
 
         result = await service.list_events(symbols=["AAPL"])
 
-        assert len(result) == 1
-        assert result[0].symbol == "AAPL"
+        assert result.cache_hit is True
+        assert len(result.data) == 1
+        assert result.data[0].symbol == "AAPL"
         mock_repo.list_events.assert_not_called()
 
     async def test_list_events_cache_miss(self, service, mock_cache, mock_repo, event):
@@ -26,7 +27,8 @@ class TestListEvents:
 
         result = await service.list_events(symbols=["AAPL"])
 
-        assert len(result) == 1
+        assert result.cache_hit is False
+        assert len(result.data) == 1
         mock_repo.list_events.assert_called_once()
         mock_cache.set.assert_called_once()
 
@@ -38,7 +40,8 @@ class TestListEvents:
         with caplog.at_level(logging.WARNING):
             result = await service.list_events(symbols=["AAPL"])
 
-        assert len(result) == 1
+        assert result.cache_hit is False
+        assert len(result.data) == 1
         mock_repo.list_events.assert_called_once()
         assert any("cache get failed" in record.message for record in caplog.records)
 
@@ -49,8 +52,9 @@ class TestGetEventById:
 
         result = await service.get_event_by_id(event_id)
 
-        assert result is not None
-        assert result.id == event_id
+        assert result.cache_hit is True
+        assert result.data is not None
+        assert result.data.id == event_id
         mock_repo.get_event_by_id.assert_not_called()
 
     async def test_cache_miss_found(self, service, mock_cache, mock_repo, event, event_id):
@@ -59,8 +63,9 @@ class TestGetEventById:
 
         result = await service.get_event_by_id(event_id)
 
-        assert result is not None
-        assert result.symbol == "AAPL"
+        assert result.cache_hit is False
+        assert result.data is not None
+        assert result.data.symbol == "AAPL"
         mock_repo.get_event_by_id.assert_called_once_with(event_id)
         mock_cache.set.assert_called_once()
 
@@ -70,7 +75,8 @@ class TestGetEventById:
 
         result = await service.get_event_by_id(event_id)
 
-        assert result is None
+        assert result.cache_hit is False
+        assert result.data is None
         mock_cache.set.assert_not_called()
 
     async def test_cache_error_falls_back_to_db(self, service, mock_cache, mock_repo, event, caplog, event_id):
@@ -81,6 +87,7 @@ class TestGetEventById:
         with caplog.at_level(logging.WARNING):
             result = await service.get_event_by_id(event_id)
 
-        assert result is not None
+        assert result.cache_hit is False
+        assert result.data is not None
         mock_repo.get_event_by_id.assert_called_once_with(event_id)
         assert any("cache get failed" in record.message for record in caplog.records)
