@@ -21,6 +21,7 @@ def create_app() -> FastAPI:
     setup_middleware(app)
     setup_rate_limiting(app)
     register_exception_handlers(app)
+    app.include_router(router)
     return app
 
 
