@@ -2,7 +2,7 @@ import logging
 
 from fastapi import FastAPI
 from slowapi import Limiter
-from slowapi.middleware import SlowAPIASGIMiddleware
+from slowapi.middleware import SlowAPIMiddleware
 from slowapi.util import get_remote_address
 
 from app.core.config import Settings, get_settings
@@ -35,7 +35,7 @@ def setup_rate_limiting(app: FastAPI) -> None:
         storage_uri=settings.redis_url,
     )
     app.state.limiter = limiter
-    app.add_middleware(SlowAPIASGIMiddleware)
+    app.add_middleware(SlowAPIMiddleware)
     logger.info(
         "Rate limiting enabled: %s (Redis: %s)",
         limit_string,

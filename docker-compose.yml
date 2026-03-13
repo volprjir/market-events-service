@@ -27,5 +27,22 @@ services:
       timeout: 5s
       retries: 5
 
+  app:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql+asyncpg://assessment:assessment@postgres:5432/events_db
+      REDIS_URL: redis://redis:6379
+      PROVIDER_A_API_KEY: test-key-a
+      PROVIDER_B_API_KEY: test-key-b
+      LOG_LEVEL: INFO
+      ENV: development
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
 volumes:
   postgres_data:
