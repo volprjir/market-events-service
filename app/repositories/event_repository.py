@@ -2,7 +2,7 @@ import logging
 import uuid
 from datetime import date
 
-from sqlalchemy import select, text
+from sqlalchemy import func, select, text
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -54,19 +54,7 @@ class EventRepository(EventRepositoryProtocol):
         updated = len(is_insert_flags) - created
         return created, updated
 
-    async def list_events(
-        self,
-        symbols: list[str] | None = None,
-        event_type: str | None = None,
-        from_date: date | None = None,
-        to_date: date | None = None,
-    ) -> list[EventDto]:
-        """Return events matching the given filters."""
-        self._logger.debug(
-            "list_events query: symbols=%s event_type=%s from_date=%s to_date=%s",
-            symbols, event_type, from_date, to_date,
-        )
-        stmt = select(Event)
+    def _apply_filters(self, stmt, symbols, event_type, from_date, to_date):
         if symbols:
             stmt = stmt.where(Event.symbol.in_(symbols))
         if event_type:
@@ -75,22 +63,44 @@ class EventRepository(EventRepositoryProtocol):
             stmt = stmt.where(Event.event_date >= from_date)
         if to_date:
             stmt = stmt.where(Event.event_date <= to_date)
+        return stmt
+
+    async def list_events(
+        self,
+        symbols: list[str] | None = None,
+        event_type: str | None = None,
+        from_date: date | None = None,
+        to_date: date | None = None,
+        limit: int = 50,
+        offset: int = 0,
+    ) -> tuple[list[EventDto], int]:
+        """Return (events, total) matching the given filters using a single window-function query."""
+        self._logger.debug(
+            "list_events query: symbols=%s event_type=%s from_date=%s to_date=%s limit=%d offset=%d",
+            symbols, event_type, from_date, to_date, limit, offset,
+        )
+        count_col = func.count().over().label("total")
+        stmt = self._apply_filters(select(Event, count_col), symbols, event_type, from_date, to_date)
+        stmt = stmt.limit(limit).offset(offset)
 
         result = await self._session.execute(stmt)
-        rows = result.scalars().all()
+        rows = result.all()
         self._logger.debug("list_events returned %d rows", len(rows))
+        if not rows:
+            return [], 0
+        total = rows[0][1]
         return [
             EventDto(
-                id=row.id,
-                symbol=row.symbol,
-                event_type=row.event_type,
-                event_date=row.event_date,
-                title=row.title,
-                details=row.details,
-                created_at=row.created_at,
+                id=row[0].id,
+                symbol=row[0].symbol,
+                event_type=row[0].event_type,
+                event_date=row[0].event_date,
+                title=row[0].title,
+                details=row[0].details,
+                created_at=row[0].created_at,
             )
             for row in rows
-        ]
+        ], total
 
     async def get_event_by_id(self, event_id: uuid.UUID) -> EventDto | None:
         """Return a single event by primary key, or None if not found."""

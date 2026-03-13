@@ -26,7 +26,7 @@ class EventDto(BaseModel):
     def normalise_event_type(cls, v: str) -> str:
         return v.strip().lower()
 
-class CacheResult(BaseModel):
+class CacheResultDto(BaseModel):
     data: list[EventDto] | EventDto | None
     cache_hit: bool
 
@@ -49,3 +49,8 @@ class HealthDto(BaseModel):
     status: HealthStatus
     redis: ComponentStatus
     db: ComponentStatus
+
+class EventListResultDto(BaseModel):
+    data: list[EventDto]
+    total: int
+    cache_hit: bool

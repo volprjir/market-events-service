@@ -26,3 +26,11 @@ class HealthResponse(BaseModel):
     status: HealthStatus
     redis: ComponentStatus
     db: ComponentStatus
+
+
+class EventListResponse(BaseModel):
+    data: list[EventResponse]
+    total: int
+    limit: int
+    offset: int
+    has_more: bool

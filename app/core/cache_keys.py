@@ -13,11 +13,13 @@ class CacheKeys:
         event_type: str | None,
         from_date: date | None,
         to_date: date | None,
+        limit: int = 50,
+        offset: int = 0,
     ) -> str:
         symbols_str = ",".join(sorted(symbols)) if symbols else ""
         return (
             f"{CacheKeys._EVENTS_QUERY_PREFIX}:{symbols_str}:{event_type or ''}:"
-            f"{from_date or ''}:{to_date or ''}"
+            f"{from_date or ''}:{to_date or ''}:{limit}:{offset}"
         )
 
     @staticmethod

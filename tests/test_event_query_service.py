@@ -12,29 +12,34 @@ def service(mock_repo, mock_cache) -> EventQueryService:
 
 class TestListEvents:
     async def test_list_events_cache_hit(self, service, mock_cache, mock_repo, event):
-        mock_cache.get = AsyncMock(return_value=[event.model_dump(mode="json")])
+        mock_cache.get = AsyncMock(return_value={
+            "data": [event.model_dump(mode="json")],
+            "total": 1,
+        })
 
         result = await service.list_events(symbols=["AAPL"])
 
         assert result.cache_hit is True
+        assert result.total == 1
         assert len(result.data) == 1
         assert result.data[0].symbol == "AAPL"
         mock_repo.list_events.assert_not_called()
 
     async def test_list_events_cache_miss(self, service, mock_cache, mock_repo, event):
         mock_cache.get = AsyncMock(return_value=None)
-        mock_repo.list_events = AsyncMock(return_value=[event])
+        mock_repo.list_events = AsyncMock(return_value=([event], 1))
 
         result = await service.list_events(symbols=["AAPL"])
 
         assert result.cache_hit is False
+        assert result.total == 1
         assert len(result.data) == 1
         mock_repo.list_events.assert_called_once()
         mock_cache.set.assert_called_once()
 
     async def test_list_events_cache_error_falls_back_to_db(self, service, mock_cache, mock_repo, event, caplog):
         mock_cache.get = AsyncMock(side_effect=RuntimeError("redis down"))
-        mock_repo.list_events = AsyncMock(return_value=[event])
+        mock_repo.list_events = AsyncMock(return_value=([event], 1))
 
         import logging
         with caplog.at_level(logging.WARNING):

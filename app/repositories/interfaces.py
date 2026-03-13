@@ -29,8 +29,10 @@ class EventRepositoryProtocol(Protocol):
         event_type: str | None = None,
         from_date: date | None = None,
         to_date: date | None = None,
-    ) -> list[EventDto]:
-        """Return events matching the given filters."""
+        limit: int = 50,
+        offset: int = 0,
+    ) -> tuple[list[EventDto], int]:
+        """Return (events, total) matching the given filters using a window function."""
         ...
 
     async def get_event_by_id(self, event_id: uuid.UUID) -> EventDto | None:

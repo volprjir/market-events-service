@@ -99,44 +99,41 @@ async def test_upsert_mixed_batch(event, session_mixed):
 
 class TestListEvents:
     async def test_no_filters_returns_all_rows(self, event_row):
-        scalar_result = MagicMock()
-        scalar_result.all.return_value = [event_row]
         execute_result = MagicMock()
-        execute_result.scalars.return_value = scalar_result
+        execute_result.all.return_value = [(event_row, 1)]
         session = AsyncMock()
         session.execute = AsyncMock(return_value=execute_result)
 
         repo = EventRepository(session)
-        result = await repo.list_events()
+        events, total = await repo.list_events()
 
         session.execute.assert_awaited_once()
-        assert len(result) == 1
+        assert len(events) == 1
+        assert total == 1
 
     async def test_empty_result_returns_empty_list(self):
-        scalar_result = MagicMock()
-        scalar_result.all.return_value = []
         execute_result = MagicMock()
-        execute_result.scalars.return_value = scalar_result
+        execute_result.all.return_value = []
         session = AsyncMock()
         session.execute = AsyncMock(return_value=execute_result)
 
         repo = EventRepository(session)
-        result = await repo.list_events()
+        events, total = await repo.list_events()
 
-        assert result == []
+        assert events == []
+        assert total == 0
 
     async def test_dto_fields_mapped_correctly(self, event_row):
-        scalar_result = MagicMock()
-        scalar_result.all.return_value = [event_row]
         execute_result = MagicMock()
-        execute_result.scalars.return_value = scalar_result
+        execute_result.all.return_value = [(event_row, 3)]
         session = AsyncMock()
         session.execute = AsyncMock(return_value=execute_result)
 
         repo = EventRepository(session)
-        result = await repo.list_events()
+        events, total = await repo.list_events()
 
-        dto = result[0]
+        assert total == 3
+        dto = events[0]
         assert dto.id == event_row.id
         assert dto.symbol == event_row.symbol
         assert dto.event_type == event_row.event_type
